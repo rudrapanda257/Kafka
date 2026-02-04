@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kafka Interactive Learning Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .navigation {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 20px;
+            background: #f7fafc;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .nav-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .topic {
+            display: none;
+        }
+
+        .topic.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .topic h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 2em;
+            border-left: 5px solid #667eea;
+            padding-left: 15px;
+        }
+
+        .topic h3 {
+            color: #4a5568;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .explanation {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .animation-container {
+            background: white;
+            border: 3px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            min-height: 400px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .key-points {
+            background: #edf2f7;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .key-points h4 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .key-points ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .key-points li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #48bb78;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .interview-tip {
+            background: linear-gradient(135deg, #fef5e7 0%, #fdebd0 100%);
+            padding: 20px;
+            border-left: 5px solid #f59e0b;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .interview-tip strong {
+            color: #d97706;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        /* Animation specific styles */
+        .producer {
+            width: 80px;
+            height: 60px;
+            background: #48bb78;
+            border-radius: 10px;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8em;
+            text-align: center;
+        }
+
+        .consumer {
+            width: 80px;
+            height: 60px;
+            background: #4299e1;
+            border-radius: 10px;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8em;
+            text-align: center;
+        }
+
+        .broker {
+            width: 100px;
+            height: 80px;
+            background: #ed8936;
+            border-radius: 10px;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+            flex-direction: column;
+        }
+
+        .topic-viz {
+            background: #9f7aea;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .partition {
+            background: #667eea;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .message {
+            width: 40px;
+            height: 40px;
+            background: #f56565;
+            border-radius: 50%;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8em;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes moveMessage {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(400px); }
+        }
+
+        .message.moving {
+            animation: moveMessage 2s linear infinite;
+        }
+
+        .control-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .zookeeper {
+            width: 90px;
+            height: 70px;
+            background: #805ad5;
+            border-radius: 10px;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8em;
+            text-align: center;
+        }
+
+        .offset-indicator {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #2d3748;
+            color: white;
+            border-radius: 5px;
+            margin: 0 3px;
+            font-size: 0.85em;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #68d391;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            overflow-x: auto;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        .highlight {
+            background: #fef5e7;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+            color: #d97706;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Apache Kafka - Interactive Learning Guide</h1>
+            <p>Master Kafka Concepts with Visual Animations | For 3+ Years Java Full Stack Developers</p>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-btn active" onclick="showTopic('intro')">Introduction</button>
+            <button class="nav-btn" onclick="showTopic('architecture')">Architecture</button>
+            <button class="nav-btn" onclick="showTopic('topics')">Topics & Partitions</button>
+            <button class="nav-btn" onclick="showTopic('producers')">Producers</button>
+            <button class="nav-btn" onclick="showTopic('consumers')">Consumers</button>
+            <button class="nav-btn" onclick="showTopic('consumer-groups')">Consumer Groups</button>
+            <button class="nav-btn" onclick="showTopic('replication')">Replication</button>
+            <button class="nav-btn" onclick="showTopic('zookeeper')">Zookeeper/KRaft</button>
+            <button class="nav-btn" onclick="showTopic('guarantees')">Guarantees</button>
+            <button class="nav-btn" onclick="showTopic('interview')">Interview Questions</button>
+        </div>
+
+        <div class="content">
+            <!-- Introduction -->
+            <div id="intro" class="topic active">
+                <h2>What is Apache Kafka?</h2>
+                
+                <div class="explanation">
+                    <p><strong>Apache Kafka</strong> is a <span class="highlight">distributed event streaming platform</span> designed to handle real-time data feeds. Think of it as a super-fast, reliable highway for your data messages.</p>
+                    <br>
+                    <p>Originally developed by LinkedIn and now an Apache project, Kafka can handle <strong>millions of messages per second</strong> with very low latency.</p>
+                </div>
+
+                <div class="key-points">
+                    <h4>Why Kafka?</h4>
+                    <ul>
+                        <li><strong>High Throughput:</strong> Can process millions of messages per second</li>
+                        <li><strong>Scalability:</strong> Horizontal scaling by adding more brokers</li>
+                        <li><strong>Fault Tolerance:</strong> Data replication ensures no data loss</li>
+                        <li><strong>Durability:</strong> Messages are persisted on disk</li>
+                        <li><strong>Real-time Processing:</strong> Low latency message delivery</li>
+                    </ul>
+                </div>
+
+                <div class="animation-container" id="intro-animation">
+                    <h3 style="text-align: center; margin-bottom: 20px;">Kafka in Action</h3>
+                    <div id="intro-viz"></div>
+                </div>
+
+                <div class="interview-tip">
+                    <strong>💡 Interview Tip:</strong>
+                    When asked "What is Kafka?", don't just say "message broker". Say: "Kafka is a distributed event streaming platform that acts as a high-throughput, fault-tolerant publish-subscribe messaging system. Unlike traditional message queues, Kafka stores messages on disk for configurable retention periods, allowing multiple consumers to read the same data at different speeds."
+                </div>
+
+                <div class="key-points">
+                    <h4>Common Use Cases:</h4>
+                    <ul>
+                        <li>Real-time analytics and monitoring</li>
+                        <li>Log aggregation from multiple services</li>
+                        <li>Event sourcing and CQRS patterns</li>
+                        <li>Microservices communication</li>
+                        <li>Stream processing pipelines</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Architecture -->
+            <div id="architecture" class="topic">
+                <h2>Kafka Architecture</h2>
+                
+                <div class="explanation">
+                    Kafka's architecture consists of several key components working together. Understanding this architecture is crucial for interviews.
+                </div>
+
+                <div class="animation-container" id="architecture-animation">
+                    <h3 style="text-align: center; margin-bottom: 20px;">Kafka Cluster Architecture</h3>
+                    <div id="architecture-viz"></div>
+                    <button class="control-btn" onclick="animateArchitecture()">Animate Message Flow</button>
+                </div>
+
+                <div class="key-points">
+                    <h4>Core Components:</h4>
+                    <ul>
+                        <li><strong>Producer:</strong> Applications that publish (write) messages to Kafka topics</li>
+                        <li><strong>Consumer:</strong> Applications that subscribe to (read) messages from topics</li>
+                        <li><strong>Broker:</strong> Kafka server that stores data and serves clients. A cluster has multiple brokers</li>
+                        <li><strong>Topic:</strong> A category or feed name to which records are published</li>
+                        <li><strong>Partition:</strong> Topics are split into partitions for scalability and parallelism</li>
+                        <li><strong>Zookeeper/KRaft:</strong> Manages cluster metadata and leader election</li>
+                    </ul>
+                </div>
+
+                <div class="interview-tip">
+                    <strong>💡 Interview Tip:</strong>
+                    When explaining architecture, mention that Kafka is moving from Zookeeper to KRaft (Kafka Raft) for metadata management. This shows you're up-to-date with latest developments. KRaft eliminates external dependency and simplifies deployment.
+                </div>
+            </div>
+
+            <!-- Topics and Partitions -->
+            <div id="topics" class="topic">
+                <h2>Topics & Partitions</h2>
+                
+                <div class="explanation">
+                    <strong>Topics</strong> are logical channels where messages are published. Think of them like database tables or folders.
+                    <br><br>
+                    <strong>Partitions</strong> are the way Kafka achieves scalability and parallelism. Each topic is divided into one or more partitions.
+                </div>
+
+                <div class="animation-container" id="partition-animation">
+                    <h3 style="text-align: center; margin-bottom: 20px;">Topic with Multiple Partitions</h3>
+                    <div id="partition-viz"></div>
+                    <button class="control-btn" onclick="animatePartitions()">Send Messages</button>
+                    <button class="control-btn" onclick="resetPartitions()">Reset</button>
+                </div>
+
+                <div class="key-points">
+                    <h4>Key Concepts:</h4>
+                    <ul>
+                        <li><strong>Ordering:</strong> Messages are ordered WITHIN a partition, not across partitions</li>
+                        <li><strong>Offset:</strong> Each message in a partition gets a sequential ID called offset</li>
+                        <li><strong>Partition Key:</strong> Producers can specify a key to determine which partition receives the message</li>
+                        <li><strong>Parallelism:</strong> Each partition can be consumed by only one consumer in a consumer group</li>
+                        <li><strong>Retention:</strong> Messages are kept for a configured retention period (default 7 days)</li>
+                    </ul>
+                </div>
+
+                <div class="code-block">
+// Creating a topic with 3 partitions and replication factor 2
+kafka-topics.sh --create \
+  --topic user-events \
+  --partitions 3 \
+  --replication-factor 2 \
+  --bootstrap-server localhost:9092
+                </div>
+
+                <div class="interview-tip">
+                    <strong>💡 Interview Tip:</strong>
+                    Common question: "How do you ensure message ordering in Kafka?" Answer: "Kafka guarantees ordering within a partition. To maintain order for related messages, use the same partition key (like userId). If absolute ordering is critical, use a single partition, but this limits parallelism."
+                </div>
+
+                <div class="explanation">
+                    <strong>How are partitions distributed?</strong>
+                    <br>
+                    Partitions are distributed across brokers in the cluster. If you have 3 brokers and 6 partitions, each broker typically gets 2 partitions. This distribution ensures load balancing and fault tolerance.
+                </div>
+            </div>
+
+            <!-- Producers -->
+            <div id="producers" class="topic">
+                <h2>Producers - Writing to Kafka</h2>
+                
+                <div class="explanation">
+                    Producers are applications that publish messages to Kafka topics. They decide which partition to send data to.
+                </div>
+
+                <div class="animation-container" id="producer-animation">
+                    <h3 style="text-align: center; margin-bottom: 20px;">Producer Sending Messages</h3>
+                    <div id="producer-viz"></div>
+                    <button class="control-btn" onclick="animateProducer()">Send Messages</button>
+                </div>
+
+                <div class="key-points">
+                    <h4>Producer Key Concepts:</h4>
+                    <ul>
+                        <li><strong>Acknowledgments (acks):</strong> Controls durability - 0 (no ack), 1 (leader ack), all (all replicas ack)</li>
+                        <li><strong>Partition Strategy:</strong> Round-robin (no key) or hash-based (with key)</li>
+                        <li><strong>Batching:</strong> Producers batch messages for efficiency (batch.size, linger.ms)</li>
+                        <li><strong>Compression:</strong> Supports gzip, snappy, lz4, zstd compression</li>
+                        <li><strong>Idempotence:</strong> Prevents duplicate messages even with retries</li>
+                        <li><strong>Transactions:</strong> Atomic writes across multiple partitions/topics</li>
+                    </ul>
+                </div>
+
+                <div class="code-block">
+// Java Producer Example
+Properties props = new Properties();
+props.put("bootstrap.servers", "localhost:9092");
+props.put("key.serializer", 
+    "org.apache.kafka.common.serialization.StringSerializer");
+props.put("value.serializer", 
+    "org.apache.kafka.common.serialization.StringSerializer");
+props.put("acks", "all"); // Wait for all replicas
+props.put("enable.idempotence", "true"); // Exactly-once semantics
+
+KafkaProducer<String, String> producer = 
+    new KafkaProducer<>(props);
+
+ProducerRecord<String, String> record = 
+    new ProducerRecord<>("user-events", "user123", "login");
+
+producer.send(record, (metadata, exception) -> {
+    if (exception == null) {
+        System.out.println("Sent to partition: " + 
+            metadata.partition() + ", offset: " + 
+            metadata.offset());
+    }
+});
+                </div>
+
+                <div class="interview-tip">
+                    <strong>💡 Interview Tip:</strong>
+                    Question: "What happens if a producer sends to a non-existent topic?" Answer: "By default, Kafka auto-creates topics with default configurations. However, in production, auto-creation is often disabled (auto.create.topics.enable=false) to prevent accidental topic creation with wrong configurations."
+                </div>
+
+                <div class="key-points">
+                    <h4>Acknowledgment Levels Explained:</h4>
+                    <ul>
+                        <li><strong>acks=0:</strong> Fire and forget - no acknowledgment, highest throughput, potential data loss</li>
+                        <li><strong>acks=1:</strong> Leader acknowledgment - balanced approach, small chance of data loss if leader fails before replication</li>
+                        <li><strong>acks=all:</strong> All in-sync replicas acknowledge - strongest durability, slightly lower throughput</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Consumers -->
+            <div id="consumers" class="topic">
+                <h2>Consumers - Reading from Kafka</h2>
+                
+                <div class="explanation">
+                    Consumers read messages from Kafka topics. They track their position using offsets and can replay data by resetting offsets.
+                </div>
+
+                <div class="animation-container" id="consumer-animation">
+                    <h3 style="text-align: center; margin-bottom: 20px;">Consumer Reading Messages</h3>
+                    <div id="consumer-viz"></div>
+                    <button class="control-btn" onclick="animateConsumer()">Start Consuming</button>
+                </div>
+
+                <div class="key-points">
+                    <h4>Consumer Key Concepts:</h4>
+                    <ul>
+                        <li><strong>Offset:</strong> Consumer's position in a partition (sequential ID of messages)</li>
+                        <li><strong>Commit:</strong> Saving the offset to track progress (auto or manual)</li>
+                        <li><strong>Poll:</strong> Fetching batch of records from Kafka</li>
+                        <li><strong>Rebalancing:</strong> Redistributing partitions among consumers when group membership changes</li>
+                        <li><strong>Offset Reset:</strong> earliest (from beginning), latest (new messages only), or specific offset</li>
+                    </ul>
+                </div>
+
+                <div class="code-block">
+// Java Consumer Example
+Properties props = new Properties();
+props.put("bootstrap.servers", "localhost:9092");
+props.put("group.id", "user-service-consumers");
+props.put("key.deserializer", 
+    "org.apache.kafka.common.serialization.StringDeserializer");
+props.put("value.deserializer", 
+    "org.apache.kafka.common.serialization.StringDeserializer");
+props.put("enable.auto.commit", "false"); // Manual commit
+props.put("auto.offset.reset", "earliest");
+
+KafkaConsumer<String, String> consumer = 
+    new KafkaConsumer<>(props);
+consumer.subscribe(Arrays.asList("user-events"));
+
+while (true) {
+    ConsumerRecords<String, String> records = 
+        consumer.poll(Duration.ofMillis(100));
+    
+    for (ConsumerRecord<String, String> record : records) {
+        System.out.printf("offset=%d, key=%s, value=%s%n",
+            record.offset(), record.key(), record.value());
+        // Process record
+    }
+    
+    consumer.commitSync(); // Manual offset commit
+}
+                </div>
+
+                <div class="interview-tip">
+                    <strong>💡 Interview Tip:</strong>
+                    Question: "What's the difference between commitSync() and commitAsync()?" Answer: "commitSync() blocks until offset is committed and throws exception on failure - safer but slower. commitAsync() is non-blocking, doesn't retry on failure but offers better throughput. Best practice: use commitAsync() in normal flow and commitSync() before shutdown."
+                </div>
+
+                <div class="key-points">
+                    <h4>Offset Management Strategies:</h4>
+                    <ul>
+                        <li><strong>Auto-commit:</strong> Automatically commits offsets periodically (enable.auto.commit=true). Simple but risk of duplicate processing or message loss.</li>
+                        <li><strong>Manual commit after processing:</strong> commitSync()/commitAsync() after processing batch. Most common pattern.</li>
+                        <li><strong>Manual commit per record:</strong> Commit after each message. Safest but slowest.</li>
+                        <li><strong>Store offsets externally:</strong> Store in database with processed data for exactly-once semantics.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Consumer Groups -->
+            <div id="consumer-groups" class="topic">
+                <h2>Consumer Groups - Scalable Consumption</h2>
+                
+                <div class="explanation">
+                    <strong>Consumer Groups</strong> enable scalable message consumption. Multiple consumers work together as a group, with each partition assigned to only one consumer in the group. This allows parallel processing while maintaining order within partitions.
+                </div>
+
+                <div class="animation-container" id="group-animation">
+                    <h3 style="text-align: center; margin-bottom: 20px;">Consumer Group with 3 Consumers</h3>
+                    <div id="group-viz"></div>
+                    <button class="control-btn" onclick="animateGroup()">Show Rebalancing</button>
+                    <button class="control-btn" onclick="resetGroup()">Reset</button>
+                </div>
+
+                <div class="key-points">
+                    <h4>Consumer Group Rules:</h4>
+                    <ul>
+                        <li>Each partition is consumed by <strong>exactly one consumer</strong> in a group</li>
+                        <li>A consumer can consume from <strong>multiple partitions</strong></li>
+                        <li>If consumers > partitions, some consumers will be idle</li>
+                        <li>If partitions > consumers, some consumers get multiple partitions</li>
+                        <li>Different consumer groups can independently consume the same topic</li>
+                        <li>Group coordinator manages group membership and partition assignment</li>
+                    </ul>
+                </div>
+
+                <div class="interview-tip">
+                    <strong>💡 Interview Tip:</strong>
+                    Question: "How do you scale Kafka consumption?" Answer: "Add more consumers to the consumer group, up to the number of partitions. If you need more parallelism beyond that, increase the number of partitions. Remember: max parallelism = number of partitions. Also consider that rebalancing occurs when consumers join/leave, which pauses consumption temporarily."
+                </div>
+
+                <div class="explanation">
+                    <strong>Rebalancing:</strong> When a consumer joins or leaves a group, or when partition count changes, Kafka reassigns partitions among available consumers. During rebalancing, the group temporarily stops consuming.
+                    <br><br>
+                    <strong>Types of Rebalancing:</strong>
+                    <ul style="margin-top: 10px;">
+                        <li>Eager Rebalancing: All consumers stop, then reassign all partitions</li>
+                        <li>Cooperative (Incremental) Rebalancing: Only affected partitions are reassigned, reducing downtime</li>
+                    </ul>
+                </div>
+
+                <div class="code-block">
+// Multiple consumers in same group
+// Consumer 1
+props.put("group.id", "order-processors");
+props.put("partition.assignment.strategy", 
+    "org.apache.kafka.clients.consumer.CooperativeStickyAssignor");
+
+// Consumer 2 - same group.id
+props.put("group.id", "order-processors");
+
+// Both will share partitions
+// Max parallelism = number of partitions in topic
+                </div>
+
+                <div class="key-points">
+                    <h4>Important Configuration:</h4>
+                    <ul>
+                        <li><strong>session.timeout.ms:</strong> Max time consumer can be silent before considered dead (default 10s)</li>
+                        <li><strong>heartbeat.interval.ms:</strong> How often consumer sends heartbeat (default 3s)</li>
+                        <li><strong>max.poll.interval.ms:</strong> Max time between polls before consumer is removed (default 5 min)</li>
+                        <li><strong>partition.assignment.strategy:</strong> How partitions are assigned (Range, RoundRobin, Sticky, Cooperative Sticky)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Replication -->
+            <div id="replication" class="topic">
+                <h2>Replication & Fault Tolerance</h2>
+                
+                <div class="explanation">
+                    Kafka replicates data across multiple brokers to ensure no data loss even if brokers fail. Each partition has one <strong>leader</strong> and multiple <strong>followers</strong>.
+                </div>
+
+                <div class="animation-container" id="replication-animation">
+                    <h3 style="text-align: center; margin-bottom: 20px;">Partition Replication (RF=3)</h3>
+                    <div id="replication-viz"></div>
+                    <button class="control-btn" onclick="animateReplication()">Simulate Broker Failure</button>
+                    <button class="control-btn" onclick="resetReplication()">Reset</button>
+                </div>
+
+                <div class="key-points">
+                    <h4>Replication Concepts:</h4>
+                    <ul>
+                        <li><strong>Replication Factor (RF):</strong> Number of copies of data. RF=3 means 1 leader + 2 followers</li>
+                        <li><strong>Leader:</strong> Handles all reads and writes for a partition</li>
+                        <li><strong>Follower:</strong> Passively replicates data from leader</li>
+                        <li><strong>ISR (In-Sync Replicas):</strong> Replicas that are caught up with leader</li>
+                        <li><strong>Leader Election:</strong> When leader fails, one ISR follower becomes new leader</li>
+                        <li><strong>min.insync.replicas:</strong> Minimum ISRs required for writes (typically RF-1)</li>
+                    </ul>
+                </div>
+
+                <div class="interview-tip">
+                    <strong>💡 Interview Tip:</strong>
+                    Question: "What happens if we set acks=all and min.insync.replicas=2 with RF=3?" Answer: "Producer waits for at least 2 replicas (leader + 1 follower) to acknowledge. This balances durability and availability. If 2 brokers fail, writes will fail. With min.insync.replicas=1, only leader needs to ack, less durable but more available."
+                </div>
+
+                <div class="code-block">
+// Creating topic with replication
+kafka-topics.sh --create \
+  --topic critical-events \
+  --partitions 6 \
+  --replication-factor 3 \
+  --config min.insync.replicas=2 \
+  --bootstrap-server localhost:9092
+
+// Producer with strong durability
+props.put("acks", "all");
+props.put("retries", 3);
+props.put("max.in.flight.requests.per.connection", 1);
+                </div>
+
+                <div class="key-points">
+                    <h4>Fault Tolerance Scenarios:</h4>
+                    <ul>
+                        <li><strong>1 broker fails (RF=3):</strong> Leader election happens, no data loss, system continues normally</li>
+                        <li><strong>2 brokers fail (RF=3, min.insync.replicas=2):</strong> Partitions with only 1 replica left become unavailable for writes</li>
+                        <li><strong>Leader fails:</strong> Controller picks new leader from ISR, consumers/producers automatically redirect</li>
+                        <li><strong>Network partition:</strong> Brokers not in ISR catch up when network recovers</li>
+                    </ul>
+                </div>
+
+                <div class="explanation">
+                    <strong>Unclean Leader Election:</strong> If all ISR replicas fail, Kafka can be configured to elect an out-of-sync replica as leader (unclean.leader.election.enable=true). This maintains availability but risks data loss. Default is false for data safety.
+                </div>
+            </div>
+
+            <!-- Zookeeper -->
+            <div id="zookeeper" class="topic">
+                <h2>Zookeeper & KRaft</h2>
+                
+                <div class="explanation">
+                    Historically, Kafka relied on <strong>Zookeeper</strong> for cluster coordination. The new <strong>KRaft</strong> (Kafka Raft) mode removes this dependency, making Kafka simpler and more scalable.
+                </div>
+
+                <div class="key-points">
+                    <h4>Zookeeper Responsibilities (Legacy):</h4>
+                    <ul>
+                        <li>Stores cluster metadata (broker info, topics, partitions)</li>
+                        <li>Manages leader election for partitions</li>
+                        <li>Tracks consumer group offsets (older versions)</li>
+                        <li>Maintains configuration information</li>
+                        <li>Provides distributed synchronization</li>
+                    </ul>
+                </div>
+
+                <div class="key-points">
+                    <h4>KRaft Mode (Modern - Since Kafka 2.8+):</h4>
+                    <ul>
+                        <li>Built-in consensus protocol based on Raft algorithm</li>
+                        <li>Removes external Zookeeper dependency</li>
+                        <li>Simpler deployment and operations</li>
+                        <li>Better scalability (supports millions of partitions)</li>
+                        <li>Faster controller failover (milliseconds vs seconds)</li>
+                        <li>Production ready since Kafka 3.3.1</li>
+                    </ul>
+                </div>
+
+                <div class="interview-tip">
+                    <strong>💡 Interview Tip:</strong>
+                    Question: "Should we use Zookeeper or KRaft?" Answer: "KRaft is the future of Kafka and is production-ready since 3.3.1. For new deployments, use KRaft mode as Zookeeper will be deprecated. KRaft offers simpler architecture, better scalability, and faster failover. However, some legacy features may still require Zookeeper, so check compatibility."
+                </div>
+
+                <div class="code-block">
+// KRaft Mode Configuration (server.properties)
+process.roles=broker,controller
+node.id=1
+controller.quorum.voters=1@localhost:9093
+listeners=PLAINTEXT://localhost:9092,CONTROLLER://localhost:9093
+
+// Format storage first time
+kafka-storage.sh format -t <cluster-id> -c server.properties
+
+// Start Kafka in KRaft mode
+kafka-server-start.sh server.properties
+                </div>
+
+                <div class="explanation">
+                    <strong>Migration Path:</strong> Kafka 3.4+ supports migrating from Zookeeper to KRaft with minimal downtime. The process involves running in a hybrid mode temporarily before fully switching to KRaft.
+                </div>
+            </div>
+
+            <!-- Guarantees -->
+            <div id="guarantees" class="topic">
+                <h2>Delivery Guarantees & Semantics</h2>
+                
+                <div class="explanation">
+                    Kafka supports different delivery semantics depending on how you configure producers and consumers.
+                </div>
+
+                <div class="key-points">
+                    <h4>Three Delivery Semantics:</h4>
+                    <ul>
+                        <li><strong>At-most-once:</strong> Messages may be lost but never duplicated. Fast but risky.</li>
+                        <li><strong>At-least-once:</strong> Messages never lost but may be duplicated. Most common default.</li>
+                        <li><strong>Exactly-once:</strong> Messages delivered exactly once. Requires transactional APIs.</li>
+                    </ul>
+                </div>
+
+                <div class="code-block">
+// At-most-once (fire and forget)
+props.put("acks", "0");
+props.put("retries", 0);
+
+// At-least-once (default, safe)
+props.put("acks", "all");
+props.put("retries", Integer.MAX_VALUE);
+props.put("max.in.flight.requests.per.connection", 5);
+props.put("enable.idempotence", "false");
+
+// Exactly-once (transactional)
+props.put("acks", "all");
+props.put("enable.idempotence", "true");
+props.put("transactional.id", "my-transactional-id");
+
+// Using transactions
+producer.initTransactions();
+try {
+    producer.beginTransaction();
+    producer.send(record1);
+    producer.send(record2);
+    producer.commitTransaction();
+} catch (Exception e) {
+    producer.abortTransaction();
+}
+                </div>
+
+                <div class="interview-tip">
+                    <strong>💡 Interview Tip:</strong>
+                    Question: "How do you achieve exactly-once semantics?" Answer: "Enable idempotent producer (enable.idempotence=true) to prevent duplicates on producer side. For end-to-end exactly-once, use transactions with transactional.id and read_committed isolation level on consumer side. This ensures atomic writes across partitions and prevents consumers from reading uncommitted data."
+                </div>
+
+                <div class="key-points">
+                    <h4>Consumer Side Considerations:</h4>
+                    <ul>
+                        <li><strong>Auto-commit before processing:</strong> At-most-once (may lose messages on crash)</li>
+                        <li><strong>Auto-commit after processing:</strong> At-least-once (may duplicate on crash)</li>
+                        <li><strong>Manual commit after processing:</strong> At-least-once with better control</li>
+                        <li><strong>Transactional reads (isolation.level=read_committed):</strong> Only read committed messages</li>
+                        <li><strong>Store offset with data:</strong> Exactly-once when offset and data stored atomically</li>
+                    </ul>
+                </div>
+
+                <div class="explanation">
+                    <strong>Idempotent Producer:</strong> When enabled, Kafka assigns a unique sequence number to each message batch. If producer retries, Kafka detects duplicates and discards them. This works within a single session (single producer instance).
+                    <br><br>
+                    <strong>Transactions:</strong> Go beyond idempotence by allowing atomic writes across multiple partitions and topics. Useful for exactly-once stream processing (consume-process-produce pattern).
+                </div>
+
+                <div class="code-block">
+// Consumer with exactly-once using external storage
+while (true) {
+    ConsumerRecords<String, String> records = consumer.poll(100);
+    for (ConsumerRecord<String, String> record : records) {
+        // Begin database transaction
+        db.beginTransaction();
+        try {
+            // Process and store data
+            db.save(record.value());
+            // Store offset in same transaction
+            db.saveOffset(record.partition(), record.offset());
+            // Commit database transaction
+            db.commit();
+        } catch (Exception e) {
+            db.rollback();
+        }
+    }
+    // Don't commit to Kafka, using DB as source of truth
+}
+                </div>
+            </div>
+
+            <!-- Interview Questions -->
+            <div id="interview" class="topic">
+                <h2>Top Interview Questions & Answers</h2>
+                
+                <div class="interview-tip">
+                    <strong>Q1: Explain the difference between Kafka and traditional message queues like RabbitMQ.</strong>
+                    <br><br>
+                    <strong>Answer:</strong> Kafka is a distributed event streaming platform, while RabbitMQ is a traditional message broker. Key differences:
+                    <br><br>
+                    • <strong>Persistence:</strong> Kafka stores all messages on disk for configured retention (days/weeks), allowing replay. RabbitMQ deletes after consumption.
+                    <br>
+                    • <strong>Message Ordering:</strong> Kafka guarantees order within partitions. RabbitMQ doesn't guarantee global ordering.
+                    <br>
+                    • <strong>Consumption Model:</strong> Kafka uses pull model (consumers poll), RabbitMQ uses push model.
+                    <br>
+                    • <strong>Throughput:</strong> Kafka handles millions of messages/sec, optimized for high throughput. RabbitMQ better for low-latency, complex routing.
+                    <br>
+                    • <strong>Use Case:</strong> Kafka for event streaming, log aggregation, real-time analytics. RabbitMQ for task queues, RPC patterns.
+                </div>
+
+                <div class="interview-tip">
+                    <strong>Q2: How does Kafka achieve high throughput?</strong>
+                    <br><br>
+                    <strong>Answer:</strong> Multiple optimizations:
+                    <br><br>
+                    • <strong>Sequential I/O:</strong> Writes messages sequentially to disk, which is fast on modern hardware (600MB/s+)
+                    <br>
+                    • <strong>Zero-copy:</strong> Uses sendfile() system call to transfer data from disk to network without copying to user space
+                    <br>
+                    • <strong>Batching:</strong> Producers and consumers batch messages, reducing network overhead
+                    <br>
+                    • <strong>Compression:</strong> Reduces network and storage overhead (gzip, snappy, lz4, zstd)
+                    <br>
+                    • <strong>Partitioning:</strong> Parallel processing across multiple partitions and brokers
+                    <br>
+                    • <strong>Page Cache:</strong> OS caches frequently accessed data in RAM
+                </div>
+
+                <div class="interview-tip">
+                    <strong>Q3: What happens during a rebalance and how can you minimize its impact?</strong>
+                    <br><br>
+                    <strong>Answer:</strong> During rebalance, all consumers stop consuming while partitions are reassigned. This causes consumption lag.
+                    <br><br>
+                    <strong>Minimize impact:</strong>
+                    <br>
+                    • Use <strong>CooperativeStickyAssignor</strong> instead of eager rebalancing - only affected partitions are reassigned
+                    <br>
+                    • Increase <strong>session.timeout.ms</strong> to tolerate temporary slowdowns (but not too high)
+                    <br>
+                    • Ensure <strong>max.poll.interval.ms</strong> is higher than maximum processing time
+                    <br>
+                    • Use <strong>static membership</strong> (group.instance.id) to prevent rebalancing when consumer restarts
+                    <br>
+                    • Keep consumer processing fast to send timely heartbeats
+                    <br>
+                    • Monitor consumer lag and rebalance frequency
+                </div>
+
+                <div class="interview-tip">
+                    <strong>Q4: How do you handle poison messages (bad messages that crash consumers)?</strong>
+                    <br><br>
+                    <strong>Answer:</strong> Several strategies:
+                    <br><br>
+                    • <strong>Dead Letter Queue (DLQ):</strong> Send failed messages to a separate topic after N retries for later investigation
+                    <br>
+                    • <strong>Error Handling:</strong> Wrap processing in try-catch, log errors, and continue to next message
+                    <br>
+                    • <strong>Skip and Log:</strong> Skip the poison message, commit offset, and alert monitoring system
+                    <br>
+                    • <strong>Retry Topic:</strong> Send to retry topic with exponential backoff
+                    <br>
+                    • <strong>Schema Validation:</strong> Validate messages before processing using Schema Registry
+                    <br>
+                    • Don't let one bad message block entire partition - handle gracefully and move on
+                </div>
+
+                <div class="interview-tip">
+                    <strong>Q5: Explain offset management and different commit strategies.</strong>
+                    <br><br>
+                    <strong>Answer:</strong> Offset tracks consumer's position in partition.
+                    <br><br>
+                    <strong>Commit Strategies:</strong>
+                    <br>
+                    • <strong>Auto-commit (default):</strong> Commits periodically (auto.commit.interval.ms=5000). Simple but risks duplicates or loss
+                    <br>
+                    • <strong>commitSync():</strong> Blocks until committed, throws exception on failure. Safer but slower
+                    <br>
+                    • <strong>commitAsync():</strong> Non-blocking, better throughput but doesn't retry. Good for normal flow
+                    <br>
+                    • <strong>Hybrid:</strong> Use commitAsync() normally, commitSync() before shutdown
+                    <br>
+                    • <strong>Manual per-record:</strong> Commit after each message. Slowest but safest
+                    <br>
+                    • <strong>External storage:</strong> Store offset with processed data in database for exactly-once
+                </div>
+
+                <div class="interview-tip">
+                    <strong>Q6: How do you scale Kafka consumers? What are the limitations?</strong>
+                    <br><br>
+                    <strong>Answer:</strong>
+                    <br>
+                    <strong>Scaling:</strong> Add more consumers to consumer group up to number of partitions
+                    <br><br>
+                    <strong>Limitations:</strong>
+                    <br>
+                    • Max consumers = number of partitions (extra consumers stay idle)
+                    <br>
+                    • If you need more parallelism, increase partitions (requires topic recreation or partition increase)
+                    <br>
+                    • Partition increase is one-way (can't decrease)
+                    <br>
+                    • More partitions = more files and network connections
+                    <br><br>
+                    <strong>Best Practice:</strong> Start with partitions = expected peak consumers. Common ratio: 3-5x current consumers to allow growth
+                </div>
+
+                <div class="interview-tip">
+                    <strong>Q7: What is Kafka Connect and when would you use it?</strong>
+                    <br><br>
+                    <strong>Answer:</strong> Kafka Connect is a framework for connecting Kafka with external systems without writing code.
+                    <br><br>
+                    <strong>Components:</strong>
+                    <br>
+                    • <strong>Source Connectors:</strong> Import data INTO Kafka (JDBC, MongoDB, S3, etc.)
+                    <br>
+                    • <strong>Sink Connectors:</strong> Export data FROM Kafka (Elasticsearch, HDFS, databases)
+                    <br><br>
+                    <strong>Use when:</strong>
+                    <br>
+                    • Integrating with databases (CDC - Change Data Capture)
+                    <br>
+                    • Moving data to/from cloud storage
+                    <br>
+                    • Connecting to legacy systems
+                    <br>
+                    • Need fault tolerance and scalability out of box
+                    <br><br>
+                    <strong>Benefits:</strong> Configuration-based, no code, automatic parallelization, offset management, exactly-once support
+                </div>
+
+                <div class="interview-tip">
+                    <strong>Q8: Explain the role of Schema Registry.</strong>
+                    <br><br>
+                    <strong>Answer:</strong> Schema Registry (Confluent) is a centralized repository for managing Avro, Protobuf, or JSON schemas.
+                    <br><br>
+                    <strong>Benefits:</strong>
+                    <br>
+                    • <strong>Contract:</strong> Enforces schema on producers/consumers, preventing bad data
+                    <br>
+                    • <strong>Evolution:</strong> Supports schema evolution with compatibility checks (backward, forward, full)
+                    <br>
+                    • <strong>Efficiency:</strong> Messages contain schema ID (4 bytes) instead of full schema
+                    <br>
+                    • <strong>Versioning:</strong> Multiple schema versions per topic
+                    <br><br>
+                    <strong>Workflow:</strong> Producer serializes with schema, registers in registry, sends with schema ID. Consumer deserializes using schema from registry.
+                </div>
+
+                <div class="interview-tip">
+                    <strong>Q9: How do you monitor Kafka in production?</strong>
+                    <br><br>
+                    <strong>Answer:</strong> Key metrics to monitor:
+                    <br><br>
+                    <strong>Broker Metrics:</strong>
+                    <br>
+                    • Under-replicated partitions (should be 0)
+                    <br>
+                    • Offline partitions (should be 0)
+                    <br>
+                    • Request latency (produce/fetch)
+                    <br>
+                    • Disk usage and I/O
+                    <br><br>
+                    <strong>Producer Metrics:</strong>
+                    <br>
+                    • Record send rate and batch size
+                    <br>
+                    • Error rate and retry rate
+                    <br>
+                    • Request latency
+                    <br><br>
+                    <strong>Consumer Metrics:</strong>
+                    <br>
+                    • Consumer lag (critical!)
+                    <br>
+                    • Fetch rate and size
+                    <br>
+                    • Rebalance rate
+                    <br><br>
+                    <strong>Tools:</strong> JMX, Prometheus + Grafana, Confluent Control Center, Kafka Manager, Burrow (lag monitoring)
+                </div>
+
+                <div class="interview-tip">
+                    <strong>Q10: Design a Kafka-based system for order processing.</strong>
+                    <br><br>
+                    <strong>Answer:</strong> (Show system design thinking)
+                    <br><br>
+                    <strong>Topics:</strong>
+                    <br>
+                    • orders-created (partitioned by order-id)
+                    <br>
+                    • orders-validated
+                    <br>
+                    • orders-payment-processed
+                    <br>
+                    • orders-shipped
+                    <br>
+                    • orders-failed (DLQ)
+                    <br><br>
+                    <strong>Architecture:</strong>
+                    <br>
+                    • Order Service → produces to orders-created
+                    <br>
+                    • Validation Service → consumes orders-created, produces to orders-validated
+                    <br>
+                    • Payment Service → consumes orders-validated, produces to payment-processed
+                    <br>
+                    • Fulfillment Service → consumes payment-processed, produces to orders-shipped
+                    <br><br>
+                    <strong>Configuration:</strong>
+                    <br>
+                    • RF=3, min.insync.replicas=2 for durability
+                    <br>
+                    • acks=all on critical topics
+                    <br>
+                    • Idempotent producers
+                    <br>
+                    • Manual offset commits after processing
+                    <br>
+                    • Same partition key (order-id) for ordering guarantee
+                    <br>
+                    • Monitoring consumer lag for each service
+                </div>
+
+                <div class="key-points">
+                    <h4>Quick Reference - Common Configurations:</h4>
+                    <ul>
+                        <li><strong>Development:</strong> 1 broker, RF=1, acks=1, auto-commit</li>
+                        <li><strong>Production (balanced):</strong> 3+ brokers, RF=3, min.insync.replicas=2, acks=all, manual commit</li>
+                        <li><strong>High durability:</strong> RF=3, min.insync.replicas=3, acks=all, enable.idempotence=true</li>
+                        <li><strong>High throughput:</strong> RF=2, acks=1, compression, larger batches</li>
+                    </ul>
+                </div>
+
+                <div class="key-points">
+                    <h4>Topics to Deep Dive Before Interview:</h4>
+                    <ul>
+                        <li>Difference between Kafka Streams and KSQL</li>
+                        <li>Log compaction and cleanup policies</li>
+                        <li>Security (SASL, SSL/TLS, ACLs)</li>
+                        <li>Multi-datacenter replication (MirrorMaker 2.0)</li>
+                        <li>Performance tuning (OS, JVM, Kafka configs)</li>
+                        <li>Kafka vs Pulsar vs Redis Streams comparison</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMessageId = 0;
+        let partitionOffsets = [0, 0, 0];
+        let isAnimating = false;
+
+        function showTopic(topicId) {
+            // Hide all topics
+            document.querySelectorAll('.topic').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            // Show selected topic
+            document.getElementById(topicId).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Initialize animations for specific topics
+            if (topicId === 'intro') initIntroAnimation();
+            if (topicId === 'architecture') initArchitectureAnimation();
+            if (topicId === 'topics') initPartitionAnimation();
+            if (topicId === 'producers') initProducerAnimation();
+            if (topicId === 'consumers') initConsumerAnimation();
+            if (topicId === 'consumer-groups') initGroupAnimation();
+            if (topicId === 'replication') initReplicationAnimation();
+        }
+
+        function initIntroAnimation() {
+            const container = document.getElementById('intro-viz');
+            container.innerHTML = `
+                <div style="display: flex; justify-content: space-around; align-items: center; height: 300px; position: relative;">
+                    <div class="producer" style="position: relative; animation: bounce 2s infinite;">
+                        Producer<br>App
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="background: #9f7aea; padding: 20px; border-radius: 15px; min-width: 250px;">
+                            <div style="color: white; font-weight: bold; margin-bottom: 15px; font-size: 1.2em;">
+                                📊 Kafka Cluster
+                            </div>
+                            <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 8px; color: white;">
+                                <div style="margin: 5px 0;">🔹 High Throughput</div>
+                                <div style="margin: 5px 0;">🔹 Fault Tolerant</div>
+                                <div style="margin: 5px 0;">🔹 Scalable</div>
+                                <div style="margin: 5px 0;">🔹 Durable</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="consumer" style="position: relative; animation: bounce 2s infinite 1s;">
+                        Consumer<br>App
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 30px; font-size: 1.1em; color: #4a5568;">
+                    <strong>Data flows continuously from producers through Kafka to consumers</strong>
+                </div>
+            `;
+        }
+
+        function initArchitectureAnimation() {
+            const container = document.getElementById('architecture-viz');
+            container.innerHTML = `
+                <div style="position: relative; height: 400px;">
+                    <div class="producer" style="left: 20px; top: 50px;">Producer 1</div>
+                    <div class="producer" style="left: 20px; top: 150px;">Producer 2</div>
+                    
+                    <div class="broker" style="left: 200px; top: 40px;">
+                        Broker 1<br><small>Leader</small>
+                    </div>
+                    <div class="broker" style="left: 200px; top: 150px;">
+                        Broker 2<br><small>Follower</small>
+                    </div>
+                    <div class="broker" style="left: 200px; top: 260px;">
+                        Broker 3<br><small>Follower</small>
+                    </div>
+                    
+                    <div class="consumer" style="left: 400px; top: 50px;">Consumer 1</div>
+                    <div class="consumer" style="left: 400px; top: 150px;">Consumer 2</div>
+                    <div class="consumer" style="left: 400px; top: 250px;">Consumer 3</div>
+                    
+                    <div class="zookeeper" style="left: 550px; top: 150px;">
+                        Zookeeper/<br>KRaft
+                    </div>
+                    
+                    <div style="position: absolute; left: 180px; top: 350px; background: #edf2f7; padding: 10px; border-radius: 5px; font-size: 0.9em;">
+                        <strong>Kafka Cluster</strong> (3 Brokers)
+                    </div>
+                </div>
+            `;
+        }
+
+        function animateArchitecture() {
+            const container = document.getElementById('architecture-viz');
+            const msg = document.createElement('div');
+            msg.className = 'message moving';
+            msg.textContent = 'M';
+            msg.style.left = '100px';
+            msg.style.top = '60px';
+            container.appendChild(msg);
+            
+            setTimeout(() => msg.remove(), 2000);
+        }
+
+        function initPartitionAnimation() {
+            const container = document.getElementById('partition-viz');
+            container.innerHTML = `
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="background: #9f7aea; color: white; padding: 15px; border-radius: 10px; display: inline-block; font-size: 1.2em; font-weight: bold;">
+                        Topic: "user-events"
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px;">
+                    <div>
+                        <div style="background: #667eea; color: white; padding: 10px; border-radius: 8px; text-align: center; font-weight: bold; margin-bottom: 10px;">
+                            Partition 0
+                        </div>
+                        <div id="partition-0" style="background: #e6fffa; min-height: 150px; border-radius: 8px; padding: 10px;">
+                            <div class="offset-indicator">Offset 0</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="background: #667eea; color: white; padding: 10px; border-radius: 8px; text-align: center; font-weight: bold; margin-bottom: 10px;">
+                            Partition 1
+                        </div>
+                        <div id="partition-1" style="background: #fef5e7; min-height: 150px; border-radius: 8px; padding: 10px;">
+                            <div class="offset-indicator">Offset 0</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="background: #667eea; color: white; padding: 10px; border-radius: 8px; text-align: center; font-weight: bold; margin-bottom: 10px;">
+                            Partition 2
+                        </div>
+                        <div id="partition-2" style="background: #fce4ec; min-height: 150px; border-radius: 8px; padding: 10px;">
+                            <div class="offset-indicator">Offset 0</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 20px; color: #4a5568;">
+                    Messages with the same key go to the same partition
+                </div>
+            `;
+        }
+
+        function animatePartitions() {
+            for (let i = 0; i < 6; i++) {
+                setTimeout(() => {
+                    const partition = Math.floor(Math.random() * 3);
+                    const container = document.getElementById(`partition-${partition}`);
+                    const msg = document.createElement('div');
+                    msg.className = 'offset-indicator';
+                    msg.textContent = `Offset ${partitionOffsets[partition]++}`;
+                    msg.style.marginTop = '5px';
+                    msg.style.animation = 'fadeIn 0.5s';
+                    container.appendChild(msg);
+                }, i * 500);
+            }
+        }
+
+        function resetPartitions() {
+            partitionOffsets = [0, 0, 0];
+            initPartitionAnimation();
+        }
+
+        function initProducerAnimation() {
+            const container = document.getElementById('producer-viz');
+            container.innerHTML = `
+                <div style="display: flex; justify-content: space-around; align-items: center; height: 300px; position: relative;">
+                    <div class="producer" style="position: relative;">
+                        Producer
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-weight: bold; margin-bottom: 15px; font-size: 1.1em; color: #4a5568;">
+                            Partitioning Strategy
+                        </div>
+                        <div style="background: #f7fafc; padding: 20px; border-radius: 10px;">
+                            <div style="margin: 10px 0;">🔑 With Key → Hash(key) % partitions</div>
+                            <div style="margin: 10px 0;">🔄 No Key → Round-robin</div>
+                            <div style="margin: 10px 0;">⚙️ Custom → CustomPartitioner</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="partition" style="width: 150px; margin: 5px 0;">Partition 0</div>
+                        <div class="partition" style="width: 150px; margin: 5px 0;">Partition 1</div>
+                        <div class="partition" style="width: 150px; margin: 5px 0;">Partition 2</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function animateProducer() {
+            alert('Messages sent to different partitions based on partition key or round-robin!');
+        }
+
+        function initConsumerAnimation() {
+            const container = document.getElementById('consumer-viz');
+            container.innerHTML = `
+                <div style="display: flex; justify-content: space-around; align-items: center; height: 300px;">
+                    <div>
+                        <div style="text-align: center; margin-bottom: 15px; font-weight: bold; color: #4a5568;">
+                            Partition with Messages
+                        </div>
+                        <div style="background: #edf2f7; padding: 20px; border-radius: 10px; min-width: 200px;">
+                            <div class="offset-indicator">Offset 0: msg1</div>
+                            <div class="offset-indicator" style="margin-top: 8px;">Offset 1: msg2</div>
+                            <div class="offset-indicator" style="margin-top: 8px;">Offset 2: msg3</div>
+                            <div class="offset-indicator" style="margin-top: 8px;">Offset 3: msg4</div>
+                            <div class="offset-indicator" style="margin-top: 8px;">Offset 4: msg5</div>
+                        </div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 3em; margin: 20px;">→</div>
+                        <div style="background: #fef5e7; padding: 15px; border-radius: 8px;">
+                            <strong style="color: #d97706;">Current Offset: 2</strong>
+                            <div style="margin-top: 10px; font-size: 0.9em; color: #4a5568;">
+                                (Consumer position)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="consumer" style="position: relative;">
+                        Consumer<br>Reading
+                    </div>
+                </div>
+            `;
+        }
+
+        function animateConsumer() {
+            alert('Consumer polls messages from partition and commits offset to track progress!');
+        }
+
+        function initGroupAnimation() {
+            const container = document.getElementById('group-viz');
+            container.innerHTML = `
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="background: #667eea; color: white; padding: 15px; border-radius: 10px; display: inline-block; font-weight: bold;">
+                        Consumer Group: "order-processors"
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+                    <div>
+                        <h4 style="text-align: center; color: #4a5568;">Partitions</h4>
+                        <div style="background: #667eea; color: white; padding: 10px; margin: 10px 0; border-radius: 8px; text-align: center;">
+                            Partition 0
+                        </div>
+                        <div style="background: #667eea; color: white; padding: 10px; margin: 10px 0; border-radius: 8px; text-align: center;">
+                            Partition 1
+                        </div>
+                        <div style="background: #667eea; color: white; padding: 10px; margin: 10px 0; border-radius: 8px; text-align: center;">
+                            Partition 2
+                        </div>
+                    </div>
+                    <div>
+                        <h4 style="text-align: center; color: #4a5568;">Consumers</h4>
+                        <div class="consumer" id="c1" style="position: relative; margin: 10px auto; width: 120px;">
+                            Consumer 1
+                        </div>
+                        <div class="consumer" id="c2" style="position: relative; margin: 10px auto; width: 120px;">
+                            Consumer 2
+                        </div>
+                        <div class="consumer" id="c3" style="position: relative; margin: 10px auto; width: 120px;">
+                            Consumer 3
+                        </div>
+                    </div>
+                </div>
+                <div id="assignment" style="text-align: center; margin-top: 20px; background: #edf2f7; padding: 15px; border-radius: 8px; font-weight: bold; color: #2d3748;">
+                    Click "Show Rebalancing" to see partition assignment
+                </div>
+            `;
+        }
+
+        function animateGroup() {
+            document.getElementById('assignment').innerHTML = `
+                <div style="color: #48bb78; margin: 5px;">✓ Consumer 1 → Partition 0</div>
+                <div style="color: #48bb78; margin: 5px;">✓ Consumer 2 → Partition 1</div>
+                <div style="color: #48bb78; margin: 5px;">✓ Consumer 3 → Partition 2</div>
+                <div style="margin-top: 15px; color: #4a5568; font-weight: normal;">
+                    Each partition is assigned to exactly ONE consumer in the group!
+                </div>
+            `;
+        }
+
+        function resetGroup() {
+            initGroupAnimation();
+        }
+
+        function initReplicationAnimation() {
+            const container = document.getElementById('replication-viz');
+            container.innerHTML = `
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="background: #9f7aea; color: white; padding: 15px; border-radius: 10px; display: inline-block; font-weight: bold;">
+                        Partition 0 (Replication Factor = 3)
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                    <div id="broker1" style="text-align: center;">
+                        <div class="broker" style="position: relative; margin: 0 auto; background: #48bb78;">
+                            Broker 1<br><small>LEADER ⭐</small>
+                        </div>
+                        <div style="margin-top: 15px; background: #f0fff4; padding: 15px; border-radius: 8px; border: 2px solid #48bb78;">
+                            <div style="font-weight: bold; margin-bottom: 10px;">Leader Replica</div>
+                            <div>Handles all reads/writes</div>
+                            <div style="margin-top: 10px; color: #48bb78; font-weight: bold;">✓ In-Sync</div>
+                        </div>
+                    </div>
+                    <div id="broker2" style="text-align: center;">
+                        <div class="broker" style="position: relative; margin: 0 auto;">
+                            Broker 2<br><small>Follower</small>
+                        </div>
+                        <div style="margin-top: 15px; background: #fef5e7; padding: 15px; border-radius: 8px;">
+                            <div style="font-weight: bold; margin-bottom: 10px;">Follower Replica</div>
+                            <div>Replicates from leader</div>
+                            <div style="margin-top: 10px; color: #48bb78; font-weight: bold;">✓ In-Sync (ISR)</div>
+                        </div>
+                    </div>
+                    <div id="broker3" style="text-align: center;">
+                        <div class="broker" style="position: relative; margin: 0 auto;">
+                            Broker 3<br><small>Follower</small>
+                        </div>
+                        <div style="margin-top: 15px; background: #fef5e7; padding: 15px; border-radius: 8px;">
+                            <div style="font-weight: bold; margin-bottom: 10px;">Follower Replica</div>
+                            <div>Replicates from leader</div>
+                            <div style="margin-top: 10px; color: #48bb78; font-weight: bold;">✓ In-Sync (ISR)</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="replication-status" style="text-align: center; margin-top: 30px; background: #e6fffa; padding: 15px; border-radius: 8px; border-left: 5px solid #48bb78;">
+                    <strong>All replicas are healthy and in-sync!</strong>
+                </div>
+            `;
+        }
+
+        function animateReplication() {
+            document.getElementById('broker1').querySelector('.broker').style.background = '#f56565';
+            document.getElementById('broker1').querySelector('.broker').innerHTML = 'Broker 1<br><small>FAILED ❌</small>';
+            document.getElementById('broker1').querySelector('div:last-child').innerHTML = `
+                <div style="font-weight: bold; margin-bottom: 10px; color: #f56565;">Leader Failed!</div>
+                <div>Broker is down</div>
+                <div style="margin-top: 10px; color: #f56565; font-weight: bold;">❌ Offline</div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('broker2').querySelector('.broker').style.background = '#48bb78';
+                document.getElementById('broker2').querySelector('.broker').innerHTML = 'Broker 2<br><small>NEW LEADER ⭐</small>';
+                document.getElementById('replication-status').innerHTML = `
+                    <strong style="color: #48bb78;">✓ Leader Election Complete!</strong>
+                    <div style="margin-top: 10px; font-weight: normal;">Broker 2 elected as new leader. System continues to operate normally!</div>
+                `;
+            }, 1500);
+        }
+
+        function resetReplication() {
+            initReplicationAnimation();
+        }
+
+        // Initialize first animation
+        initIntroAnimation();
+
+        // Add bounce animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes bounce {
+                0%, 100% { transform: translateY(0); }
+                50% { transform: translateY(-10px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
